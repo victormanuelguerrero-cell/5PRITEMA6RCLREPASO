@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>5º de Primaria Tema 6 de Lengua Repaso</title>
+    <!-- Tailwind CSS para diseño rápido y moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- jsPDF para generar el PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=Nunito:wght@400;700&display=swap');
+        
+        body {
+            font-family: 'Nunito', sans-serif;
+            background-color: #f0f9ff;
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23bae6fd' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        
+        .comic-font {
+            font-family: 'Comic Neue', cursive;
+        }
+
+        .btn-option {
+            transition: all 0.2s;
+        }
+        .btn-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .correct-anim {
+            animation: bounce 0.5s;
+        }
+        .incorrect-anim {
+            animation: shake 0.5s;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- Contenedor Principal -->
+    <div class="bg-white rounded-2xl shadow-xl w-full max-w-3xl overflow-hidden border-4 border-sky-400">
+        
+        <!-- Header -->
+        <div class="bg-sky-500 p-4 text-white text-center">
+            <h1 class="text-3xl font-bold comic-font"><i class="fas fa-book-open mr-2"></i> Repaso Lengua Tema 6</h1>
+            <p class="text-sky-100">5º de Primaria - Región de Murcia</p>
+        </div>
+
+        <!-- Pantalla de Inicio -->
+        <div id="start-screen" class="p-8 text-center space-y-6">
+            <div class="space-y-2">
+                <h2 class="text-2xl font-bold text-gray-700">¡Bienvenido/a al Reto!</h2>
+                <p class="text-gray-500">Demuestra lo que sabes sobre palabras con cc, numerales, indefinidos, sujeto y predicado.</p>
+            </div>
+            
+            <div class="bg-blue-50 p-6 rounded-xl border border-blue-200 text-left max-w-md mx-auto space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Nombre</label>
+                    <input type="text" id="input-name" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-sky-400 outline-none" placeholder="Tu nombre">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Primer Apellido</label>
+                    <input type="text" id="input-surname" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-sky-400 outline-none" placeholder="Tu apellido">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">Curso</label>
+                    <select id="input-grade" class="w-full p-2 border rounded-lg focus:ring-2 focus:ring-sky-400 outline-none">
+                        <option value="5º A">5º A</option>
+                        <option value="5º B">5º B</option>
+                        <option value="6º A">6º A</option>
+                        <option value="6º B">6º B</option>
+                    </select>
+                </div>
+            </div>
+
+            <button onclick="startGame()" class="bg-green-500 hover:bg-green-600 text-white font-bold py-3 px-8 rounded-full text-xl shadow-lg transform transition hover:scale-105">
+                <i class="fas fa-play mr-2"></i> ¡Empezar Juego!
+            </button>
+        </div>
+
+        <!-- Pantalla de Juego -->
+        <div id="game-screen" class="hidden p-6">
+            <!-- Barra de progreso -->
+            <div class="flex justify-between items-center mb-6 text-gray-600 font-bold">
+                <span id="question-counter">Pregunta 1/20</span>
+                <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm">Puntos: <span id="score">0</span></span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6">
+                <div id="progress-bar" class="bg-sky-500 h-2.5 rounded-full" style="width: 5%"></div>
+            </div>
+
+            <!-- Pregunta -->
+            <div class="mb-8">
+                <h3 id="question-text" class="text-xl md:text-2xl font-bold text-gray-800 mb-2 leading-relaxed">
+                    <!-- Texto de la pregunta aquí -->
+                </h3>
+                <p id="question-category" class="text-sm text-sky-600 font-semibold uppercase tracking-wide"></p>
+            </div>
+
+            <!-- Opciones / Input -->
+            <div id="options-container" class="grid gap-4 md:grid-cols-1">
+                <!-- Se inyectarán botones o inputs aquí -->
+            </div>
+
+            <!-- Feedback -->
+            <div id="feedback" class="hidden mt-4 p-4 rounded-lg text-center font-bold"></div>
+
+            <button id="next-btn" onclick="nextQuestion()" class="hidden mt-6 w-full bg-sky-500 hover:bg-sky-600 text-white font-bold py-3 rounded-xl shadow-md">
+                Siguiente Pregunta <i class="fas fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+
+        <!-- Pantalla Final -->
+        <div id="end-screen" class="hidden p-8 text-center space-y-6">
+            <div class="text-6xl text-yellow-400">
+                <i class="fas fa-trophy"></i>
+            </div>
+            <h2 class="text-3xl font-bold text-gray-800">¡Juego Completado!</h2>
+            
+            <div class="bg-white border-2 border-dashed border-gray-300 p-6 rounded-xl">
+                <p class="text-lg text-gray-600">Alumno/a: <span id="final-name" class="font-bold text-sky-600"></span></p>
+                <p class="text-4xl font-bold text-sky-500 my-2"><span id="final-score"></span>/20</p>
+                <p id="final-message" class="text-gray-500 italic"></p>
+            </div>
+
+            <div class="space-y-3">
+                <p class="text-sm text-gray-600">Para terminar, descarga tu resultado y envíalo a:<br> <span class="font-mono bg-gray-100 px-1 rounded">victormanuel.guerrero@murciaeduca.es</span></p>
+                
+                <button onclick="generatePDF()" class="w-full bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-6 rounded-xl shadow-lg flex items-center justify-center gap-2">
+                    <i class="fas fa-file-pdf"></i> Descargar PDF de Resultados
+                </button>
+                
+                <button onclick="location.reload()" class="w-full bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 px-6 rounded-xl">
+                    Volver a Jugar
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Script del Juego -->
+    <script>
+        // Banco de Preguntas (Mezcla de tipos y temas solicitados)
+        const questionBank = [
+            // CC (Doble C)
+            {
+                type: 'choice',
+                category: 'Ortografía: Palabras con CC',
+                text: 'Completa la oración: "El director dio la _______ correcta para llegar al colegio."',
+                options: ['dirección', 'direción', 'direccion', 'dirreción'],
+                correct: 'dirección'
+            },
+            {
+                type: 'choice',
+                category: 'Ortografía: Palabras con CC',
+                text: '¿Cuál de estas palabras está mal escrita?',
+                options: ['Inyección', 'Acción', 'Proteción', 'Colección'],
+                correct: 'Proteción'
+            },
+            {
+                type: 'choice',
+                category: 'Ortografía: Palabras con CC',
+                text: 'Las palabras que en su familia léxica tienen "ct" (ej: acto), se escriben con...',
+                options: ['c', 'qu', 'cc', 'z'],
+                correct: 'cc'
+            },
+            {
+                type: 'text',
+                category: 'Ortografía: Palabras con CC',
+                text: 'Escribe el nombre de la acción de traducir un texto.',
+                correct: ['traducción'] // Aceptamos respuestas en minúscula
+            },
+            
+            // Numerales (Cardinales y Ordinales)
+            {
+                type: 'choice',
+                category: 'Gramática: Numerales',
+                text: 'En la frase "Tengo dos gatos", la palabra "dos" es un determinante numeral...',
+                options: ['Ordinal', 'Cardinal', 'Indefinido', 'Posesivo'],
+                correct: 'Cardinal'
+            },
+            {
+                type: 'choice',
+                category: 'Gramática: Numerales',
+                text: '¿Cuál es el determinante numeral ordinal?',
+                options: ['Cinco', 'Tercero', 'Veinte', 'Mil'],
+                correct: 'Tercero'
+            },
+            {
+                type: 'choice',
+                category: 'Gramática: Numerales',
+                text: 'Selecciona la opción que contiene un numeral ordinal.',
+                options: ['Llegué en quinta posición.', 'Comí tres manzanas.', 'Tengo diez años.', 'Hay mil estrellas.'],
+                correct: 'Llegué en quinta posición.'
+            },
+            
+            // Indefinidos
+            {
+                type: 'choice',
+                category: 'Gramática: Indefinidos',
+                text: 'En "Hay muchos alumnos en el patio", la palabra "muchos" es...',
+                options: ['Determinante Numeral', 'Determinante Indefinido', 'Adjetivo', 'Sustantivo'],
+                correct: 'Determinante Indefinido'
+            },
+            {
+                type: 'choice',
+                category: 'Gramática: Indefinidos',
+                text: '¿Qué oración contiene un determinante indefinido?',
+                options: ['Tengo algún cromo repetido.', 'Tengo dos cromos.', 'El cromo es brillante.', 'Mi cromo es nuevo.'],
+                correct: 'Tengo algún cromo repetido.'
+            },
+            {
+                type: 'text',
+                category: 'Gramática: Indefinidos',
+                text: 'Escribe el determinante indefinido de esta frase: "Vinieron pocas personas a la fiesta."',
+                correct: ['pocas']
+            },
+
+            // Sujeto y Predicado
+            {
+                type: 'choice',
+                category: 'Sintaxis: Sujeto y Predicado',
+                text: 'En la oración "Los niños de quinto juegan al fútbol", ¿cuál es el Sujeto?',
+                options: ['juegan al fútbol', 'Los niños', 'Los niños de quinto', 'fútbol'],
+                correct: 'Los niños de quinto'
+            },
+            {
+                type: 'choice',
+                category: 'Sintaxis: Sujeto y Predicado',
+                text: '¿Cuál es el núcleo del predicado en: "Mi abuela cocina muy bien"?',
+                options: ['Mi', 'abuela', 'cocina', 'bien'],
+                correct: 'cocina'
+            },
+            {
+                type: 'choice',
+                category: 'Sintaxis: Sujeto y Predicado',
+                text: 'Identifica el predicado: "El coche rojo corre mucho por la autopista."',
+                options: ['El coche rojo', 'corre mucho por la autopista', 'corre', 'autopista'],
+                correct: 'corre mucho por la autopista'
+            },
+            {
+                type: 'choice',
+                category: 'Sintaxis: Sujeto y Predicado',
+                text: 'En la oración "Ayer llovió mucho", el sujeto es...',
+                options: ['Ayer', 'llovió', 'mucho', 'No tiene sujeto léxico (Elíptico/Impersonal)'],
+                correct: 'No tiene sujeto léxico (Elíptico/Impersonal)'
+            },
+
+            // Primitivas y Derivadas
+            {
+                type: 'choice',
+                category: 'Léxico: Primitivas y Derivadas',
+                text: 'La palabra "Panadero" es una palabra...',
+                options: ['Primitiva', 'Derivada', 'Compuesta', 'Simple'],
+                correct: 'Derivada'
+            },
+            {
+                type: 'choice',
+                category: 'Léxico: Primitivas y Derivadas',
+                text: '¿Cuál es la palabra primitiva de "Marino"?',
+                options: ['Marea', 'Mar', 'Marinero', 'Maremoto'],
+                correct: 'Mar'
+            },
+            {
+                type: 'choice',
+                category: 'Léxico: Primitivas y Derivadas',
+                text: 'Selecciona la palabra derivada.',
+                options: ['Flor', 'Sol', 'Florero', 'Sal'],
+                correct: 'Florero'
+            },
+            {
+                type: 'text',
+                category: 'Léxico: Primitivas y Derivadas',
+                text: 'Escribe una palabra derivada de "Zapato".',
+                correct: ['zapatero', 'zapatería', 'zapatilla', 'zapatito'] // Validaremos si incluye la raiz
+            },
+
+            // Extra para llegar a 20
+            {
+                type: 'choice',
+                category: 'Gramática: Repaso General',
+                text: 'En "El primer día de clase", "primer" es un determinante...',
+                options: ['Numeral Cardinal', 'Numeral Ordinal', 'Indefinido', 'Posesivo'],
+                correct: 'Numeral Ordinal'
+            },
+            {
+                type: 'choice',
+                category: 'Ortografía: Palabras con CC',
+                text: 'Completa: La _______ de tráfico detuvo los coches.',
+                options: ['inspección', 'inspecion', 'inspezión', 'ispección'],
+                correct: 'inspección'
+            }
+        ];
+
+        // Estado del Juego
+        let currentState = {
+            questions: [],
+            currentQuestionIndex: 0,
+            score: 0,
+            userName: '',
+            userSurname: '',
+            userGrade: '',
+            answersLog: [] // Para el PDF
+        };
+
+        // Iniciar Juego
+        function startGame() {
+            const name = document.getElementById('input-name').value.trim();
+            const surname = document.getElementById('input-surname').value.trim();
+            const grade = document.getElementById('input-grade').value;
+
+            if (!name || !surname) {
+                alert("Por favor, introduce tu nombre y apellido para comenzar.");
+                return;
+            }
+
+            currentState.userName = name;
+            currentState.userSurname = surname;
+            currentState.userGrade = grade;
+            
+            // Mezclar preguntas y seleccionar 20 (aunque el banco tiene 20 justas, esto asegura aleatoriedad en orden)
+            currentState.questions = questionBank.sort(() => Math.random() - 0.5).slice(0, 20);
+            currentState.currentQuestionIndex = 0;
+            currentState.score = 0;
+            currentState.answersLog = [];
+
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+            
+            renderQuestion();
+        }
+
+        // Mostrar Pregunta
+        function renderQuestion() {
+            const question = currentState.questions[currentState.currentQuestionIndex];
+            const qIndex = currentState.currentQuestionIndex + 1;
+            const total = currentState.questions.length;
+
+            // Actualizar UI
+            document.getElementById('question-counter').innerText = `Pregunta ${qIndex}/${total}`;
+            document.getElementById('score').innerText = currentState.score;
+            document.getElementById('progress-bar').style.width = `${(qIndex / total) * 100}%`;
+            document.getElementById('question-text').innerText = question.text;
+            document.getElementById('question-category').innerText = question.category;
+            document.getElementById('feedback').classList.add('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            if (question.type === 'choice') {
+                // Mezclar opciones
+                const shuffledOptions = [...question.options].sort(() => Math.random() - 0.5);
+                
+                shuffledOptions.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-option w-full bg-white border-2 border-gray-200 text-gray-700 py-4 px-6 rounded-xl font-bold text-lg text-left hover:border-sky-400 focus:outline-none';
+                    btn.innerText = opt;
+                    btn.onclick = () => checkAnswer(opt, btn);
+                    container.appendChild(btn);
+                });
+            } else if (question.type === 'text') {
+                const input = document.createElement('input');
+                input.type = 'text';
+                input.className = 'w-full p-4 border-2 border-gray-300 rounded-xl font-lg focus:border-sky-500 outline-none';
+                input.placeholder = 'Escribe tu respuesta aquí...';
+                
+                const btn = document.createElement('button');
+                btn.className = 'mt-4 w-full bg-sky-500 text-white font-bold py-3 rounded-xl hover:bg-sky-600';
+                btn.innerText = 'Comprobar';
+                btn.onclick = () => {
+                    checkAnswer(input.value.trim().toLowerCase(), null);
+                };
+
+                container.appendChild(input);
+                container.appendChild(btn);
+            }
+        }
+
+        // Comprobar Respuesta
+        function checkAnswer(userAnswer, btnElement) {
+            // Deshabilitar botones para evitar doble click
+            const buttons = document.querySelectorAll('.btn-option');
+            buttons.forEach(b => b.disabled = true);
+
+            const question = currentState.questions[currentState.currentQuestionIndex];
+            let isCorrect = false;
+
+            if (question.type === 'choice') {
+                isCorrect = userAnswer === question.correct;
+                // Estilos visuales
+                if (isCorrect) {
+                    btnElement.classList.remove('bg-white', 'border-gray-200');
+                    btnElement.classList.add('bg-green-100', 'border-green-500', 'text-green-800', 'correct-anim');
+                    // Icono check
+                    btnElement.innerHTML += ' <i class="fas fa-check float-right mt-1"></i>';
+                } else {
+                    btnElement.classList.remove('bg-white', 'border-gray-200');
+                    btnElement.classList.add('bg-red-100', 'border-red-500', 'text-red-800', 'incorrect-anim');
+                    btnElement.innerHTML += ' <i class="fas fa-times float-right mt-1"></i>';
+                    
+                    // Mostrar la correcta
+                    buttons.forEach(b => {
+                        if (b.innerText.includes(question.correct)) {
+                            b.classList.add('bg-green-50', 'border-green-300');
+                            b.innerHTML += ' <i class="fas fa-check text-green-500 float-right mt-1"></i>';
+                        }
+                    });
+                }
+            } else if (question.type === 'text') {
+                // Verificar si la respuesta está en el array de correctas o contiene la raiz (caso derivadas)
+                if (Array.isArray(question.correct)) {
+                    isCorrect = question.correct.includes(userAnswer);
+                }
+            }
+
+            // Lógica Puntos y Feedback
+            const feedbackEl = document.getElementById('feedback');
+            feedbackEl.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'bg-red-100', 'text-red-800');
+
+            if (isCorrect) {
+                currentState.score++;
+                feedbackEl.innerHTML = '<i class="fas fa-check-circle text-2xl mb-1"></i><br>¡Correcto! Muy bien.';
+                feedbackEl.classList.add('bg-green-100', 'text-green-800');
+            } else {
+                let correctText = Array.isArray(question.correct) ? question.correct[0] : question.correct;
+                feedbackEl.innerHTML = `<i class="fas fa-times-circle text-2xl mb-1"></i><br>¡Vaya! La respuesta correcta era: <strong>${correctText}</strong>`;
+                feedbackEl.classList.add('bg-red-100', 'text-red-800');
+            }
+
+            // Guardar log
+            currentState.answersLog.push({
+                question: question.text,
+                userAnswer: userAnswer || "Sin respuesta",
+                correctAnswer: Array.isArray(question.correct) ? question.correct[0] : question.correct,
+                isCorrect: isCorrect
+            });
+
+            document.getElementById('next-btn').classList.remove('hidden');
+        }
+
+        // Siguiente Pregunta
+        function nextQuestion() {
+            currentState.currentQuestionIndex++;
+            if (currentState.currentQuestionIndex < currentState.questions.length) {
+                renderQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        // Fin del Juego
+        function endGame() {
+            document.getElementById('game-screen').classList.add('hidden');
+            document.getElementById('end-screen').classList.remove('hidden');
+            
+            document.getElementById('final-name').innerText = `${currentState.userName} ${currentState.userSurname}`;
+            document.getElementById('final-score').innerText = currentState.score;
+
+            const msg = document.getElementById('final-message');
+            const percentage = (currentState.score / 20) * 100;
+            
+            if (percentage === 100) msg.innerText = "¡PERFECTO! Eres un maestro de la lengua.";
+            else if (percentage >= 80) msg.innerText = "¡Excelente trabajo!";
+            else if (percentage >= 50) msg.innerText = "Buen intento, pero repasa un poco más.";
+            else msg.innerText = "Necesitas reforzar este tema. ¡Ánimo!";
+        }
+
+        // Generar PDF
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Configuración fuente y colores
+            doc.setFont("helvetica", "bold");
+            doc.setTextColor(0, 102, 204); // Azul
+            doc.setFontSize(22);
+            doc.text("Resultados: Repaso Lengua Tema 6", 20, 20);
+            
+            doc.setFontSize(12);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont("helvetica", "normal");
+            
+            // Datos Alumno
+            doc.text(`Nombre: ${currentState.userName} ${currentState.userSurname}`, 20, 35);
+            doc.text(`Curso: ${currentState.userGrade}`, 20, 42);
+            doc.text(`Fecha: ${new Date().toLocaleDateString()}`, 150, 35);
+            
+            // Nota
+            doc.setDrawColor(0, 0, 0);
+            doc.setLineWidth(0.5);
+            doc.line(20, 48, 190, 48);
+            
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(16);
+            doc.text(`Puntuación Final: ${currentState.score} / 20`, 20, 60);
+            
+            // Detalle de Respuestas
+            doc.setFontSize(12);
+            doc.text("Detalle de Respuestas:", 20, 75);
+            
+            let y = 85;
+            
+            currentState.answersLog.forEach((log, index) => {
+                // Chequear espacio en página
+                if (y > 270) {
+                    doc.addPage();
+                    y = 20;
+                }
+                
+                // Color título pregunta
+                doc.setFont("helvetica", "bold");
+                doc.setTextColor(50, 50, 50);
+                // Dividir texto largo
+                const splitTitle = doc.splitTextToSize(`${index + 1}. ${log.question}`, 170);
+                doc.text(splitTitle, 20, y);
+                y += (splitTitle.length * 5) + 2;
+                
+                // Respuesta
+                doc.setFont("helvetica", "normal");
+                if (log.isCorrect) {
+                    doc.setTextColor(0, 128, 0); // Verde
+                    doc.text(`   Respuesta: ${log.userAnswer} (Correcta)`, 20, y);
+                } else {
+                    doc.setTextColor(200, 0, 0); // Rojo
+                    doc.text(`   Tu respuesta: ${log.userAnswer}`, 20, y);
+                    y += 5;
+                    doc.setTextColor(0, 0, 0);
+                    doc.text(`   Correcta: ${log.correctAnswer}`, 20, y);
+                }
+                
+                y += 10;
+            });
+
+            // Guardar
+            doc.save(`Lengua_Tema6_${currentState.userName}_${currentState.userSurname}.pdf`);
+        }
+    </script>
+</body>
+</html>
